@@ -1,14 +1,15 @@
-import socket
+import sounddevice
 
-UDP_IP = '127.0.0.1'
-UDP_PORT = 5005
+devices = sounddevice.query_devices()
+input_device = sounddevice.query_devices(kind='input')
+output_device = sounddevice.query_devices(kind='output')
+samplerate = 44100
 
-sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.bind((UDP_IP, UDP_PORT))
+print("Beginning recording")
+recording = sounddevice.rec(int(5 * samplerate), samplerate=samplerate, channels=1)
+sounddevice.wait()
 
-print(f"Listening for UDP packets on {UDP_IP}:{UDP_PORT}")
-while True:
-    hi = sock.recvfrom(1024)
-    print(f"Received: {hi}")
+print("Beginning Playback")
+sounddevice.play(recording)
 
 
