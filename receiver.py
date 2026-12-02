@@ -3,7 +3,7 @@ import sounddevice
 import numpy
 from io import BytesIO
 
-UDP_IP = '166.70.181.158'
+UDP_IP = 'localhost'
 UDP_PORT = 5005
 
 # sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -18,6 +18,7 @@ class Receiver:
 
     def receive_packet(self):
         data, addr = self.sock.recvfrom(65535)
+        print(addr)
         return numpy.load(BytesIO(data))
 
 receiver = Receiver()
