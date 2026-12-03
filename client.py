@@ -15,6 +15,7 @@ class Client:
     def receive_and_transmit(self):
         with (sounddevice.OutputStream(samplerate=SAMPLERATE, callback=self._output_callback) as ostream, 
         sounddevice.InputStream(samplerate=SAMPLERATE, callback=self._input_callback) as istream):
+            print("Connected")
             input()
 
     def _receive(self):
@@ -38,5 +39,9 @@ class Client:
             outdata[:] = received_data
 
 if __name__ == "__main__":
-    Client('127.0.0.1', 5005).receive_and_transmit()
+    try:
+        print("Starting up and such")
+        Client('127.0.0.1', 5005).receive_and_transmit()
+    except Exception as exc:
+        print(exc)
     input()
