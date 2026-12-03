@@ -20,8 +20,8 @@ class Server:
                     self.clients.add(addr)
 
                 for client in self.clients:
-                    if client != addr or feedback:
-                        self.sock.sendto(data, addr)
+                    if (client != addr) or feedback:
+                        self.sock.sendto(data, client)
 
             except BlockingIOError:
                 continue
