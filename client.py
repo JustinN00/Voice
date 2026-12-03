@@ -9,16 +9,17 @@ class Client:
     def __init__(self, ip, port):
         self.server_address = (ip, port)
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.bind(('0.0.0.0', 5006))
         self.sock.setblocking(False)
 
     def receive_and_transmit(self):
-        with sounddevice.Stream(samplerate=SAMPLERATE, callback=self._callback) as stream:
+        with (sounddevice.OutputStream(samplerate=SAMPLERATE, callback=self._output_callback) as ostream, 
+        sounddevice.InputStream(samplerate=SAMPLERATE, callback=self._input_callback) as istream):
             input()
 
     def _receive(self):
         try:
             data, addr = self.sock.recvfrom(65535)
-            print("Got data")
             return numpy.load(BytesIO(data))
         except BlockingIOError:
             return None
@@ -28,10 +29,12 @@ class Client:
         numpy.save(sound_bytes, data, allow_pickle=True)
         self.sock.sendto(sound_bytes.getvalue(), self.server_address)
 
-    def _callback(self, indata, outdata, frames, time, status):
+    def _input_callback(self, indata, frames, time, status):
         self._transmit(indata)
+
+    def _output_callback(self, outdata, frames, time, status):
         if received_data := self._receive() is not None:
             outdata[:] = received_data
 
 if __name__ == "__main__":
-    Client('localhost', 5005).receive_and_transmit()
+    Client('127.0.0.1', 5005).receive_and_transmit()
