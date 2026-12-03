@@ -33,7 +33,9 @@ class Client:
         self._transmit(indata)
 
     def _output_callback(self, outdata, frames, time, status):
-        if received_data := self._receive() is not None:
+        received_data = self._receive()
+        if received_data is not None:
+            print(received_data)
             outdata[:] = received_data
 
 if __name__ == "__main__":
